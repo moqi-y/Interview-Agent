@@ -1,0 +1,154 @@
+2026-06-11 15:36:31,005 - interview_agent - INFO - 启动面试Agent应用
+2026-06-11 15:36:31,005 - interview_agent - INFO - InterviewTools 已使用 LangChain 工具初始化
+2026-06-11 15:36:31,005 - interview_agent - INFO - 可用的面试工具：['search_interview_information', 'read_interview_file', 'process_interview_text']
+2026-06-11 15:36:31,057 - interview_agent - INFO - Agent 'Interview Assistant' 已初始化，模型：qwen3:0.6b
+2026-06-11 15:36:31,057 - interview_agent - INFO - 已创建代理：Agent(name=Interview Assistant, model=qwen3:0.6b, messages=0)
+2026-06-11 15:36:31,057 - interview_agent - INFO - 发送测试消息：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 15:36:48,298 - interview_agent - ERROR - 生成响应时出错：[Errno 32] Broken pipe
+2026-06-11 15:36:48,299 - interview_agent - INFO - 代理对话摘要：Conversation with Interview Assistant: 2 messages. Last user message: 'Hello, I need help preparing for a technical interview. Can you provide some interview questions?'
+2026-06-11 15:36:48,299 - interview_agent - INFO - 处理面试文本，分析类型：summary
+2026-06-11 15:36:48,300 - interview_agent - INFO - 面试Agent应用成功完成
+2026-06-11 15:40:40,296 - interview_agent - INFO - 启动面试Agent应用
+2026-06-11 15:40:40,296 - interview_agent - INFO - InterviewTools 已使用 LangChain 工具初始化
+2026-06-11 15:40:40,296 - interview_agent - INFO - 可用的面试工具：['search_interview_information', 'read_interview_file', 'process_interview_text']
+2026-06-11 15:40:40,308 - interview_agent - INFO - Agent 'Interview Assistant' 已初始化，模型：qwen3:0.6b
+2026-06-11 15:40:40,308 - interview_agent - INFO - 已创建代理：Agent(name=Interview Assistant, model=qwen3:0.6b, messages=0)
+2026-06-11 15:40:40,308 - interview_agent - INFO - 发送测试消息：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 15:40:52,824 - interview_agent - INFO - 代理对话摘要：Conversation with Interview Assistant: 2 messages. Last user message: 'Hello, I need help preparing for a technical interview. Can you provide some interview questions?'
+2026-06-11 15:40:52,824 - interview_agent - INFO - 处理面试文本，分析类型：summary
+2026-06-11 15:40:52,824 - interview_agent - INFO - 面试Agent应用成功完成
+2026-06-11 15:57:48,606 - interview_agent - INFO - 已注册 3 个面试工具
+2026-06-11 15:57:48,606 - interview_agent - INFO - 执行工具：search_interview_info，参数：{'query': 'technical', 'max_results': 3}
+2026-06-11 15:57:48,606 - interview_agent - INFO - 搜索面试信息：query=technical, max_results=3
+2026-06-11 15:57:48,606 - interview_agent - INFO - 执行工具：process_interview_text，参数：{'text': '我熟悉Python和数据结构，曾经设计过高并发系统。', 'analysis_type': 'summary'}
+2026-06-11 15:57:48,606 - interview_agent - INFO - 处理面试文本：analysis_type=summary
+2026-06-11 15:57:48,606 - interview_agent - INFO - 文本处理完成：摘要：我熟悉Python和数据结构，曾经设计过高并发系统 ｜ 共 1 句，26 个字符。
+2026-06-11 15:57:48,606 - interview_agent - INFO - 执行工具：process_interview_text，参数：{'text': '我熟悉Python和数据结构，曾经设计过高并发系统。', 'analysis_type': 'score'}
+2026-06-11 15:57:48,606 - interview_agent - INFO - 处理面试文本：analysis_type=score
+2026-06-11 15:57:48,606 - interview_agent - INFO - 文本处理完成：评分：0.37 ｜ 词数 2，句子数 1，用词多样性 1.00。
+2026-06-11 15:57:48,606 - interview_agent - INFO - 执行工具：process_interview_text，参数：{'text': 'Python Python 数据结构 系统 系统 系统', 'analysis_type': 'keywords'}
+2026-06-11 15:57:48,606 - interview_agent - INFO - 处理面试文本：analysis_type=keywords
+2026-06-11 15:57:48,611 - interview_agent - INFO - 文本处理完成：关键词：系统(3)、Python(2)、数据结构(1)
+2026-06-11 15:57:48,611 - interview_agent - INFO - 已记录事件：interview_start（用户：user123）
+2026-06-11 15:57:48,622 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 15:57:56,453 - interview_agent - INFO - 启动面试Agent应用
+2026-06-11 15:57:56,453 - interview_agent - INFO - 已注册 3 个面试工具
+2026-06-11 15:57:56,453 - interview_agent - INFO - 可用的面试工具：['search_interview_info', 'process_interview_text', 'interview_analytics']
+2026-06-11 15:57:56,465 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 15:57:56,466 - interview_agent - INFO - 已创建代理：Agent(name=Interview Assistant, model=qwen3:0.6b, messages=0)
+2026-06-11 15:57:56,466 - interview_agent - INFO - 发送测试消息：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 15:57:56,466 - interview_agent - INFO - 收到用户输入：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 15:58:19,201 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 15:58:19,201 - interview_agent - INFO - 代理对话摘要：代理 Interview Assistant 共进行了 1 轮提问，生成了 1 条回复，历史消息总数：2。
+2026-06-11 15:58:19,201 - interview_agent - INFO - 执行工具：process_interview_text，参数：{'text': 'This is a sample interview response text for processing.', 'analysis_type': 'summary'}
+2026-06-11 15:58:19,201 - interview_agent - INFO - 处理面试文本：analysis_type=summary
+2026-06-11 15:58:19,202 - interview_agent - INFO - 文本处理完成：摘要：This is a sample interview response text for processing ｜ 共 1 句，56 个字符。
+2026-06-11 15:58:19,202 - interview_agent - INFO - 面试Agent应用成功完成
+2026-06-11 15:59:41,127 - interview_agent - INFO - 启动面试Agent应用
+2026-06-11 15:59:41,127 - interview_agent - INFO - 已注册 4 个面试工具
+2026-06-11 15:59:41,127 - interview_agent - INFO - 可用的面试工具：['search_interview_info', 'read_interview_file', 'process_interview_text', 'interview_analytics']
+2026-06-11 15:59:41,139 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 15:59:41,139 - interview_agent - INFO - 已创建代理：Agent(name=Interview Assistant, model=qwen3:0.6b, messages=0)
+2026-06-11 15:59:41,139 - interview_agent - INFO - 发送测试消息：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 15:59:41,143 - interview_agent - INFO - 收到用户输入：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 16:00:08,571 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 16:00:08,571 - interview_agent - INFO - 代理对话摘要：代理 Interview Assistant 共进行了 1 轮提问，生成了 1 条回复，历史消息总数：2。
+2026-06-11 16:00:08,571 - interview_agent - INFO - 执行工具：process_interview_text，参数：{'text': 'This is a sample interview response text for processing.', 'analysis_type': 'summary'}
+2026-06-11 16:00:08,571 - interview_agent - INFO - 处理面试文本：analysis_type=summary
+2026-06-11 16:00:08,571 - interview_agent - INFO - 文本处理完成：摘要：This is a sample interview response text for processing ｜ 共 1 句，56 个字符。
+2026-06-11 16:00:08,571 - interview_agent - INFO - 面试Agent应用成功完成
+2026-06-11 16:09:08,695 - interview_agent - INFO - FastAPI 应用启动中……
+2026-06-11 16:09:09,073 - interview_agent - INFO - RAG 服务已初始化，向量库目录：data/vectorstore，集合：interview_rag
+2026-06-11 16:09:09,078 - interview_agent - INFO - 已清除向量库中来源类型为 'reference' 的内容
+2026-06-11 16:09:09,137 - interview_agent - INFO - 已加载文件：python_interview.md，得到 1 个文档片段
+2026-06-11 16:09:09,137 - interview_agent - INFO - 目录 data/reference 共加载 1 个文档片段
+2026-06-11 16:09:09,383 - interview_agent - INFO - 参考资料索引完成，新增 1 个片段
+2026-06-11 16:09:09,383 - interview_agent - INFO - 启动索引完成，参考资料共 1 个片段
+2026-06-11 16:09:09,383 - interview_agent - INFO - FastAPI 应用启动完成
+2026-06-11 16:09:09,434 - interview_agent - INFO - 已保存上传文件：data/resume\resume_zhangsan.txt
+2026-06-11 16:09:09,435 - interview_agent - INFO - 已清除向量库中来源类型为 'resume' 的内容
+2026-06-11 16:09:09,435 - interview_agent - INFO - 已加载文件：resume_zhangsan.txt，得到 1 个文档片段
+2026-06-11 16:09:09,657 - interview_agent - INFO - 简历索引完成：resume_zhangsan.txt，新增 1 个片段
+2026-06-11 16:09:09,662 - interview_agent - INFO - 已保存上传文件：data/reference\system_design.txt
+2026-06-11 16:09:09,662 - interview_agent - INFO - 已加载文件：system_design.txt，得到 1 个文档片段
+2026-06-11 16:09:09,934 - interview_agent - INFO - 已索引参考资料文件：system_design.txt，新增 1 个片段
+2026-06-11 16:09:09,939 - interview_agent - INFO - FastAPI 应用关闭
+2026-06-11 16:09:25,121 - interview_agent - INFO - FastAPI 应用启动中……
+2026-06-11 16:09:25,263 - interview_agent - INFO - RAG 服务已初始化，向量库目录：data/vectorstore，集合：interview_rag
+2026-06-11 16:09:25,339 - interview_agent - INFO - 已清除向量库中来源类型为 'reference' 的内容
+2026-06-11 16:09:25,341 - interview_agent - INFO - 已加载文件：python_interview.md，得到 1 个文档片段
+2026-06-11 16:09:25,346 - interview_agent - INFO - 已加载文件：system_design.txt，得到 1 个文档片段
+2026-06-11 16:09:25,346 - interview_agent - INFO - 目录 data/reference 共加载 2 个文档片段
+2026-06-11 16:09:25,576 - interview_agent - INFO - 参考资料索引完成，新增 2 个片段
+2026-06-11 16:09:25,576 - interview_agent - INFO - 启动索引完成，参考资料共 2 个片段
+2026-06-11 16:09:25,576 - interview_agent - INFO - FastAPI 应用启动完成
+2026-06-11 16:09:25,592 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 16:09:25,592 - interview_agent - INFO - 创建新会话：8440593576b04ced99c39ab386c1e137
+2026-06-11 16:09:25,716 - interview_agent - INFO - 对话请求 session=8440593576b04ced99c39ab386c1e137，use_rag=True，命中来源=['resume_zhangsan.txt', 'python_interview.md', 'system_design.txt']
+2026-06-11 16:09:25,716 - interview_agent - INFO - 收到用户输入：我在准备一场技术面试，请根据我的简历向我提问
+2026-06-11 16:09:51,187 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 16:09:51,187 - interview_agent - INFO - FastAPI 应用关闭
+2026-06-11 16:13:24,797 - interview_agent - INFO - 启动面试Agent应用
+2026-06-11 16:13:24,797 - interview_agent - INFO - 已注册 4 个面试工具
+2026-06-11 16:13:24,797 - interview_agent - INFO - 可用的面试工具：['search_interview_info', 'read_interview_file', 'process_interview_text', 'interview_analytics']
+2026-06-11 16:13:24,812 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 16:13:24,812 - interview_agent - INFO - 已创建代理：Agent(name=Interview Assistant, model=qwen3:0.6b, messages=0)
+2026-06-11 16:13:24,812 - interview_agent - INFO - 发送测试消息：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 16:13:24,812 - interview_agent - INFO - 收到用户输入：Hello, I need help preparing for a technical interview. Can you provide some interview questions?
+2026-06-11 16:13:46,671 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 16:13:46,671 - interview_agent - INFO - 代理对话摘要：代理 Interview Assistant 共进行了 1 轮提问，生成了 1 条回复，历史消息总数：2。
+2026-06-11 16:13:46,672 - interview_agent - INFO - 执行工具：process_interview_text，参数：{'text': 'This is a sample interview response text for processing.', 'analysis_type': 'summary'}
+2026-06-11 16:13:46,672 - interview_agent - INFO - 处理面试文本：analysis_type=summary
+2026-06-11 16:13:46,672 - interview_agent - INFO - 文本处理完成：摘要：This is a sample interview response text for processing ｜ 共 1 句，56 个字符。
+2026-06-11 16:13:46,672 - interview_agent - INFO - 面试Agent应用成功完成
+2026-06-11 16:13:53,449 - interview_agent - INFO - FastAPI 应用启动中……
+2026-06-11 16:13:53,800 - interview_agent - INFO - RAG 服务已初始化，向量库目录：data/vectorstore，集合：interview_rag
+2026-06-11 16:13:53,803 - interview_agent - INFO - 已清除向量库中来源类型为 'reference' 的内容
+2026-06-11 16:13:53,803 - interview_agent - INFO - 目录 data/reference 共加载 0 个文档片段
+2026-06-11 16:13:53,803 - interview_agent - INFO - 参考资料目录为空，跳过索引
+2026-06-11 16:13:53,803 - interview_agent - INFO - 启动索引完成，参考资料共 0 个片段
+2026-06-11 16:13:53,803 - interview_agent - INFO - FastAPI 应用启动完成
+2026-06-11 16:17:03,261 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 16:17:03,261 - interview_agent - INFO - 创建新会话：user_123
+2026-06-11 16:17:03,711 - interview_agent - INFO - 对话请求 session=user_123，use_rag=True，命中来源=[]
+2026-06-11 16:17:03,711 - interview_agent - INFO - 收到用户输入：来3个前端技术相关的面试题
+2026-06-11 16:17:22,179 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 16:19:33,433 - interview_agent - INFO - FastAPI 应用关闭
+2026-06-11 16:19:36,313 - interview_agent - INFO - FastAPI 应用启动中……
+2026-06-11 16:19:36,411 - interview_agent - INFO - RAG 服务已初始化，向量库目录：data/vectorstore，集合：interview_rag
+2026-06-11 16:19:36,417 - interview_agent - INFO - 已清除向量库中来源类型为 'reference' 的内容
+2026-06-11 16:19:36,417 - interview_agent - INFO - 目录 data/reference 共加载 0 个文档片段
+2026-06-11 16:19:36,417 - interview_agent - INFO - 参考资料目录为空，跳过索引
+2026-06-11 16:19:36,417 - interview_agent - INFO - 启动索引完成，参考资料共 0 个片段
+2026-06-11 16:19:36,417 - interview_agent - INFO - FastAPI 应用启动完成
+2026-06-11 16:21:23,168 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 16:21:23,168 - interview_agent - INFO - 创建新会话：user_123
+2026-06-11 16:21:23,258 - interview_agent - INFO - 对话请求 session=user_123，use_rag=True，命中来源=[]
+2026-06-11 16:21:23,258 - interview_agent - INFO - 收到用户输入：来3个前端技术相关的面试题
+2026-06-11 16:21:41,916 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 16:25:48,412 - interview_agent - INFO - FastAPI 应用启动中……
+2026-06-11 16:25:48,528 - interview_agent - INFO - RAG 服务已初始化，向量库目录：data/vectorstore，集合：interview_rag
+2026-06-11 16:25:48,529 - interview_agent - INFO - 已清除向量库中来源类型为 'reference' 的内容
+2026-06-11 16:25:48,530 - interview_agent - INFO - 目录 data/reference 共加载 0 个文档片段
+2026-06-11 16:25:48,530 - interview_agent - INFO - 参考资料目录为空，跳过索引
+2026-06-11 16:25:48,530 - interview_agent - INFO - 启动索引完成，参考资料共 0 个片段
+2026-06-11 16:25:48,530 - interview_agent - INFO - FastAPI 应用启动完成
+2026-06-11 16:25:48,544 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 16:25:48,544 - interview_agent - INFO - 创建新会话：f1455dc2a4b74439bb662ce9ddcb09c1
+2026-06-11 16:25:48,545 - interview_agent - INFO - 流式对话请求 session=f1455dc2a4b74439bb662ce9ddcb09c1，use_rag=False，命中来源=[]
+2026-06-11 16:25:48,545 - interview_agent - INFO - 收到用户输入：用一句话告诉我准备技术面试最重要的一点
+2026-06-11 16:25:53,918 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 16:25:53,920 - interview_agent - INFO - FastAPI 应用关闭
+2026-06-11 16:27:11,653 - interview_agent - INFO - FastAPI 应用关闭
+2026-06-11 16:27:13,964 - interview_agent - INFO - FastAPI 应用启动中……
+2026-06-11 16:27:14,048 - interview_agent - INFO - RAG 服务已初始化，向量库目录：data/vectorstore，集合：interview_rag
+2026-06-11 16:27:14,050 - interview_agent - INFO - 已清除向量库中来源类型为 'reference' 的内容
+2026-06-11 16:27:14,052 - interview_agent - INFO - 目录 data/reference 共加载 0 个文档片段
+2026-06-11 16:27:14,053 - interview_agent - INFO - 参考资料目录为空，跳过索引
+2026-06-11 16:27:14,053 - interview_agent - INFO - 启动索引完成，参考资料共 0 个片段
+2026-06-11 16:27:14,053 - interview_agent - INFO - FastAPI 应用启动完成
+2026-06-11 16:29:16,443 - interview_agent - INFO - 已初始化 LLM，提供商：ollama，模型：qwen3:0.6b
+2026-06-11 16:29:16,448 - interview_agent - INFO - 创建新会话：user123
+2026-06-11 16:29:16,885 - interview_agent - INFO - 流式对话请求 session=user123，use_rag=True，命中来源=[]
+2026-06-11 16:29:16,910 - interview_agent - INFO - 收到用户输入：我在准备一场技术面试，请根据我的简历向我提问
+2026-06-11 16:29:30,621 - interview_agent - INFO - 已生成 AI 响应
