@@ -36,7 +36,7 @@
 
 1. **克隆项目**
    ```bash
-   git clone <你的项目仓库地址>
+   git clone git@github.com:moqi-y/Interview-Agent.git
    cd interview-agent
    ```
 
@@ -156,11 +156,11 @@ API_PORT=8000
 
 #### 📁 agent/
 - **core.py**：核心Agent类，负责对话管理和AI交互
-- **职责**：对话历史管理、消息路由、AI响应生成
+- **功能**：对话历史管理、消息路由、AI响应生成
 
 #### 📁 config/
 - **config.py**：配置管理类，支持OpenAI和Ollama
-- **职责**：配置加载、验证、保存、LLM实例化
+- **功能**：配置加载、验证、保存、LLM实例化
 
 #### 📁 services/
 - **analytics.py**：面试分析工具，提供数据分析和事件跟踪
@@ -169,11 +169,11 @@ API_PORT=8000
 
 #### 📁 utils/
 - **logger_handle.py**：日志处理工具，支持UTF-8编码
-- **职责**：日志配置、输出、文件写入
+- **功能**：日志配置、输出、文件写入
 
 #### 📁 root/
 - **app.py**：应用程序主入口
-- **职责**：协调各模块，提供CLI界面
+- **功能**：协调各模块，提供CLI界面
 
 ### 2. 数据流向
 
@@ -526,9 +526,7 @@ A：调用agent.clear_history()方法。
 ## 联系方式
 
 如果您有任何问题或建议，请联系：
-- Email: your-email@example.com
-- GitHub: https://github.com/your-repo
-- Discord: your-discord-server
+- GitHub: https://github.com/moqi-y
 
 ---
 
