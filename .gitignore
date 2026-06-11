@@ -1,4 +1,102 @@
-.venv/*
-.claude/*
-__pycache__
-**/__pycache__/*
+# ===== Python =====
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# ===== 虚拟环境 =====
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ===== 环境变量与密钥（含 API Key 等敏感信息，切勿提交）=====
+.env
+.env.*
+!.env.example
+
+# ===== 运行时数据（用户上传的简历/参考资料与向量库，均为本地产物）=====
+data/resume/*
+data/reference/*
+data/vectorstore/
+data/*.jsonl
+# 保留目录结构占位文件
+!data/resume/.gitkeep
+!data/reference/.gitkeep
+
+# ===== 日志 =====
+logs/
+*.log
+
+# ===== 测试与类型检查缓存 =====
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# ===== IDE / 编辑器 =====
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===== 操作系统 =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Claude Code 本地会话目录 =====
+.claude/
+
+# ===== 数据库 / 向量库本地文件 =====
+*.db
+*.sqlite
+*.sqlite3
+chroma.sqlite3
+
+# ===== Jupyter Notebook =====
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ===== 打包 / 依赖管理工具 =====
+pip-log.txt
+pip-wheel-metadata/
+__pypackages__/
+.pdm.toml
+poetry.lock
+*.manifest
+*.spec
+
+# ===== 类型检查 / 静态分析 =====
+dmypy.json
+.dmypy.json
+.pyre/
+.pytype/
+
+# ===== 临时文件与备份 =====
+*.bak
+*.tmp
+*.temp
+*.orig
+*.pid
+*.prof
+
+# ===== 前端（规划中的 Web 界面，启用后取消注释）=====
+# node_modules/
+# frontend/dist/
+# frontend/.cache/
+# npm-debug.log*
+# yarn-debug.log*
+# yarn-error.log*
