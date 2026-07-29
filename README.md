@@ -29,8 +29,10 @@
 ## 快速入门
 
 ### 系统要求
-- Python 3.8+
+- Python 3.10+
 - pip
+- Node.js 18+ 与 npm（仅前端开发需要）
+- Ollama（使用 Ollama 模型时需要）
 
 ### 安装步骤
 
@@ -47,7 +49,8 @@
 
 3. **设置环境变量**
    ```bash
-   # 创建.env文件
+   # 复制配置模板后按需修改
+   copy .env.example .env
    MODEL_PROVIDER=ollama
    AI_MODEL=qwen3:0.6b
    OLLAMA_BASE_URL=http://192.168.1.59:11434
@@ -65,6 +68,14 @@
    ```
    启动后访问 http://localhost:8000/docs 查看交互式接口文档。
 
+5. **启动前端（可选）**
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   前端默认访问 http://localhost:5173。
+
 ## Web 服务（FastAPI + RAG）
 
 应用以 RAG（检索增强生成）为核心，提供企业级面试准备服务：
@@ -75,8 +86,10 @@
   切分并存入 Chroma 向量库。
 - **上传简历**后，先清除向量库中遗留的简历内容，再索引这份新简历，
   保证向量库中始终只有最新简历。
+- **上传文件**仅允许 PDF、Word、TXT、Markdown，默认限制为 10 MB，并使用安全文件名和原子写入。
 - **对话**时，根据用户问题从向量库检索简历与参考资料，
   代理基于这些内容进行有针对性的提问与评估。
+- **会话数据**使用 SQLite 持久化，应用重启后可根据 `session_id` 恢复历史消息。
 
 ### 目录约定
 
@@ -85,6 +98,8 @@
 | `data/resume/` | 用户上传的简历 |
 | `data/reference/` | 面试参考资料 |
 | `data/vectorstore/` | Chroma 向量库持久化目录 |
+| `data/interview_agent.db` | SQLite 结构化数据（会话、消息、分析事件） |
+| `frontend/` | Vue 3 前端工作台 |
 
 ### 接口一览
 
@@ -152,6 +167,8 @@ RAG_TOP_K=4
 OLLAMA_EMBED_MODEL=nomic-embed-text   # 嵌入模型，需在 Ollama 中已拉取
 DATABASE_URL=sqlite:///data/interview_agent.db
 MAX_UPLOAD_SIZE=10485760
+MAX_SESSIONS=1000
+CORS_ORIGINS=http://localhost:5173
 API_HOST=0.0.0.0
 API_PORT=8000
 ```
@@ -167,6 +184,12 @@ npm run dev
 ```
 
 默认访问 `http://localhost:5173`，开发服务器会将 `/api` 请求代理到后端；生产环境可以通过 `VITE_API_BASE_URL` 指定后端地址。前端支持上传简历、上传参考资料、查看服务状态、开启多轮会话和消费 SSE 流式回答。
+
+### 界面预览
+
+当前前端工作台采用“资料准备区 + 实时面试区”的双栏布局，突出简历资料管理和基于上下文的流式对话。
+
+![InterviewOS 前端工作台预览](frontend/preview.png)
 
 ## 架构设计
 
@@ -184,6 +207,18 @@ npm run dev
 - **analytics.py**：面试分析工具，提供数据分析和事件跟踪
 - **web_search.py**：面试信息搜索工具，提供信息检索功能
 - **file_storage.py**：文件存储管理
+- **database.py**：SQLAlchemy 数据层，支持 SQLite / MySQL URL
+- **rag.py**：文档切分、向量索引与相似度检索
+
+#### 📁 api/
+- **main.py**：FastAPI 应用生命周期、CORS 与健康检查
+- **routes/**：文件上传、同步对话、SSE 流式对话和统计接口
+- **dependencies.py**：数据库会话与 Agent 会话管理
+
+#### 📁 frontend/
+- **App.vue**：面试工作台、资料上传和流式聊天交互
+- **style.css**：响应式页面样式
+- **vite.config.js**：开发服务器与后端 API 代理
 
 #### 📁 utils/
 - **logger_handle.py**：日志处理工具，支持UTF-8编码
@@ -433,14 +468,25 @@ class BaseTool(BaseTool):
 
 ### Docker部署
 
-```dockerfile
-FROM python:3.9-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY . .
-CMD ["python", "app.py"]
+```bash
+docker build -t interview-agent .
+docker run --rm -p 8000:8000 `
+  -v "${PWD}/data:/app/data" `
+  -v "${PWD}/logs:/app/logs" `
+  --env-file .env `
+  interview-agent
 ```
+
+镜像入口使用 `uvicorn api.main:app`。生产环境建议持久化挂载 `data/` 和 `logs/`，并根据实际网络配置修改 `OLLAMA_BASE_URL`、`DATABASE_URL` 与 `CORS_ORIGINS`。
+
+### 测试与检查
+
+```bash
+pytest -q
+python -m py_compile app.py config.py agent/core.py api/main.py
+```
+
+测试覆盖数据库会话持久化、会话恢复以及上传文件类型和大小校验。
 
 ## 维护指南
 
@@ -517,25 +563,35 @@ A：将stream_callback参数传递给generate_response方法。
 ### Q4：如何清空对话历史？
 A：调用agent.clear_history()方法。
 
+### Q5：如何切换到 MySQL？
+A：安装 `pymysql` 后，将 `DATABASE_URL` 设置为 SQLAlchemy URL，例如：
+`mysql+pymysql://user:password@host:3306/interview_agent`。应用启动时会自动创建所需表。
+
+### Q6：上传文件有什么限制？
+A：默认支持 PDF、DOC、DOCX、TXT、MD、MARKDOWN，单文件最大 10 MB；可通过 `MAX_UPLOAD_SIZE` 调整。
+
+### Q7：前端无法连接后端怎么办？
+A：确认后端运行在 8000 端口，前端运行在 5173 端口，并将 `.env` 中的 `CORS_ORIGINS` 设置为前端地址。
+
 ## 项目状态
 
 ### ✅ 已完成
-- 日志消息完全翻译为中文
-- UTF-8编码修复
-- Ollama集成
-- 流式输出支持
-- 配置管理系统
-- 工具模块实现
+- FastAPI + RAG 后端 API
+- SQLite 结构化持久化，可切换 MySQL
+- 简历与参考资料上传、索引和来源检索
+- 同步对话与 SSE 流式输出
+- 会话恢复、并发保护与统一异常处理
+- 上传文件类型、大小、路径和原子写入安全校验
+- Vue3 + Axios 面试工作台
+- Dockerfile、配置模板和基础测试
 
-### 🔄 进行中
-- Web界面开发
-- 更丰富的分析功能
+### 🔄 后续迭代
+- 更丰富的面试评估与报告
+- 数据库迁移脚本和完整集成测试
+- 监控指标、限流和生产级日志轮转
 - 多语言支持
 
-### 📋 计划中
-- 性能优化
-- 更多工具支持
-- 云端部署支持
+当前版本暂不包含用户认证、权限控制、多租户隔离和云端托管能力。
 
 ## 许可
 
@@ -548,5 +604,5 @@ A：调用agent.clear_history()方法。
 
 ---
 
-*最后更新于：2026-06-11*
-*版本：1.0.0*
+*最后更新于：2026-07-29*
+*版本：1.1.0*
