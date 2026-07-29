@@ -27,6 +27,7 @@ from api.routes import chat, upload
 from api.schemas import HealthResponse
 from config import config
 from services.rag import RAGService
+from services.database import build_database
 from utils.logger_handle import logger
 
 
@@ -38,7 +39,10 @@ async def lifespan(app: FastAPI):
     # 初始化 RAG 服务与会话管理器
     rag = RAGService()
     app.state.rag = rag
-    app.state.sessions = SessionManager()
+    app.state.database = build_database(config.get("storage", "database_url"))
+    app.state.sessions = SessionManager(
+        app.state.database, max_sessions=config.get("storage", "max_sessions")
+    )
 
     # 启动时索引参考资料目录（可重复执行，先清后建）
     try:

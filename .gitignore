@@ -27,6 +27,9 @@ ENV/
 data/resume/*
 data/reference/*
 data/vectorstore/
+data/*.db
+data/*.db-*
+.pytest_cache/
 data/*.jsonl
 # 保留目录结构占位文件
 !data/resume/.gitkeep

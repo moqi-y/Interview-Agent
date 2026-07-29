@@ -36,6 +36,7 @@ class RAGService:
         self.persist_dir = rag_cfg["persist_dir"]
         self.collection_name = rag_cfg["collection_name"]
         self.top_k = rag_cfg["top_k"]
+        self.max_upload_size = config.get("storage", "max_upload_size")
 
         os.makedirs(self.resume_dir, exist_ok=True)
         os.makedirs(self.reference_dir, exist_ok=True)
@@ -76,6 +77,12 @@ class RAGService:
         except Exception as e:
             logger.error(f"清除向量库内容失败（{source_type}）：{e}")
 
+    def _delete_by_source_file(self, filename: str) -> None:
+        try:
+            self.vectorstore._collection.delete(where={"source_file": filename})
+        except Exception as e:
+            logger.error(f"清除旧文件向量失败（{filename}）：{e}")
+
     def _count_by_source_type(self, source_type: str) -> int:
         try:
             res = self.vectorstore._collection.get(where={"source_type": source_type})
@@ -111,6 +118,7 @@ class RAGService:
     def add_reference_file(self, file_path: str) -> int:
         """增量索引单个新上传的参考资料文件。"""
         with self._lock:
+            self._delete_by_source_file(os.path.basename(file_path))
             documents = load_file(file_path)
             if not documents:
                 return 0

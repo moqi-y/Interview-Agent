@@ -17,7 +17,7 @@ class UploadResponse(BaseModel):
 class ChatRequest(BaseModel):
     """对话请求。"""
 
-    message: str = Field(..., description="用户输入的消息")
+    message: str = Field(..., min_length=1, max_length=10000, description="用户输入的消息")
     session_id: Optional[str] = Field(
         None, description="会话标识，不传则自动创建新会话"
     )

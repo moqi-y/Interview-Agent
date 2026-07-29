@@ -20,7 +20,7 @@ from utils.logger_handle import logger
 router = APIRouter(prefix="/upload", tags=["upload"])
 
 
-def _safe_save(upload: UploadFile, target_dir: str) -> str:
+def _safe_save(upload: UploadFile, target_dir: str, max_size: int) -> str:
     """安全地将上传文件保存到目标目录，返回保存路径。"""
     if not upload.filename:
         raise HTTPException(status_code=400, detail="未提供文件名")
@@ -38,12 +38,18 @@ def _safe_save(upload: UploadFile, target_dir: str) -> str:
     save_path = os.path.join(target_dir, filename)
 
     try:
-        contents = upload.file.read()
-        with open(save_path, "wb") as f:
+        contents = upload.file.read(max_size + 1)
+        if len(contents) > max_size:
+            raise HTTPException(status_code=413, detail=f"文件不能超过 {max_size} 字节")
+        temp_path = f"{save_path}.uploading"
+        with open(temp_path, "wb") as f:
             f.write(contents)
+        os.replace(temp_path, save_path)
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"保存上传文件失败：{e}")
-        raise HTTPException(status_code=500, detail=f"保存文件失败：{e}")
+        raise HTTPException(status_code=500, detail="保存文件失败")
     finally:
         upload.file.close()
 
@@ -57,13 +63,13 @@ def upload_resume(
     rag: RAGService = Depends(get_rag),
 ) -> UploadResponse:
     """上传简历：保存文件，清除旧简历向量并重新索引新简历。"""
-    save_path = _safe_save(file, rag.resume_dir)
+    save_path = _safe_save(file, rag.resume_dir, rag.max_upload_size)
 
     try:
         chunks = rag.reindex_resume(save_path)
     except Exception as e:
         logger.error(f"简历索引失败：{e}")
-        raise HTTPException(status_code=500, detail=f"简历索引失败：{e}")
+        raise HTTPException(status_code=500, detail="简历索引失败，请检查服务日志")
 
     return UploadResponse(
         filename=os.path.basename(save_path),
@@ -79,13 +85,13 @@ def upload_reference(
     rag: RAGService = Depends(get_rag),
 ) -> UploadResponse:
     """上传参考资料：保存文件并增量索引到向量库。"""
-    save_path = _safe_save(file, rag.reference_dir)
+    save_path = _safe_save(file, rag.reference_dir, rag.max_upload_size)
 
     try:
         chunks = rag.add_reference_file(save_path)
     except Exception as e:
         logger.error(f"参考资料索引失败：{e}")
-        raise HTTPException(status_code=500, detail=f"参考资料索引失败：{e}")
+        raise HTTPException(status_code=500, detail="参考资料索引失败，请检查服务日志")
 
     return UploadResponse(
         filename=os.path.basename(save_path),

@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 from typing import Dict, Any
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_ollama import ChatOllama, OllamaEmbeddings
@@ -47,12 +48,29 @@ class LangChainConfig:
                 "chunk_overlap": int(os.getenv("RAG_CHUNK_OVERLAP", "120")),
                 "top_k": int(os.getenv("RAG_TOP_K", "4")),
             },
+            "storage": {
+                "database_url": os.getenv("DATABASE_URL", "sqlite:///data/interview_agent.db"),
+                "max_upload_size": int(os.getenv("MAX_UPLOAD_SIZE", str(10 * 1024 * 1024))),
+                "max_sessions": int(os.getenv("MAX_SESSIONS", "1000")),
+            },
         }
         
         self._validate_config()
 
     def _validate_config(self) -> None:
         provider = self.config_data["model"]["provider"]
+        if provider not in {"openai", "ollama"}:
+            raise ValueError("MODEL_PROVIDER 必须是 openai 或 ollama")
+        if not 0 <= self.config_data["agent"]["temperature"] <= 2:
+            raise ValueError("AI_TEMPERATURE 必须在 0 到 2 之间")
+        rag = self.config_data["rag"]
+        if rag["chunk_size"] <= 0 or not 0 <= rag["chunk_overlap"] < rag["chunk_size"]:
+            raise ValueError("RAG_CHUNK_OVERLAP 必须大于等于 0 且小于 RAG_CHUNK_SIZE")
+        storage = self.config_data["storage"]
+        if storage["max_upload_size"] <= 0 or storage["max_sessions"] <= 0:
+            raise ValueError("MAX_UPLOAD_SIZE 和 MAX_SESSIONS 必须是正数")
+        if urlparse(storage["database_url"]).scheme not in {"sqlite", "mysql+pymysql", "mysql+mysqldb"}:
+            raise ValueError("DATABASE_URL 仅支持 SQLite 或 MySQL SQLAlchemy URL")
         if provider == "openai" and not self.config_data["model"]["api_key"]:
             logger.warning("OPENAI_API_KEY 没有设置。请设置它以获得完整功能。")
 

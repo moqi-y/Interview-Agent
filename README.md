@@ -69,6 +69,8 @@
 
 应用以 RAG（检索增强生成）为核心，提供企业级面试准备服务：
 
+当前版本按单租户、单机生产部署设计：用户简历属于本机私有资料，系统公共参考资料由管理员预置在 `data/reference/`，不提供登录与权限系统。会话、消息和分析事件使用 SQLAlchemy 持久化，默认 SQLite；后续可通过 `DATABASE_URL` 切换到 MySQL。
+
 - **启动时**自动读取 `data/reference/` 下的参考资料（PDF / Word / TXT / MD），
   切分并存入 Chroma 向量库。
 - **上传简历**后，先清除向量库中遗留的简历内容，再索引这份新简历，
@@ -146,6 +148,8 @@ RAG_CHUNK_SIZE=800
 RAG_CHUNK_OVERLAP=120
 RAG_TOP_K=4
 OLLAMA_EMBED_MODEL=nomic-embed-text   # 嵌入模型，需在 Ollama 中已拉取
+DATABASE_URL=sqlite:///data/interview_agent.db
+MAX_UPLOAD_SIZE=10485760
 API_HOST=0.0.0.0
 API_PORT=8000
 ```

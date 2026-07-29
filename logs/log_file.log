@@ -152,3 +152,4 @@
 2026-06-11 16:29:16,885 - interview_agent - INFO - 流式对话请求 session=user123，use_rag=True，命中来源=[]
 2026-06-11 16:29:16,910 - interview_agent - INFO - 收到用户输入：我在准备一场技术面试，请根据我的简历向我提问
 2026-06-11 16:29:30,621 - interview_agent - INFO - 已生成 AI 响应
+2026-06-11 17:24:57,149 - interview_agent - INFO - FastAPI 应用关闭

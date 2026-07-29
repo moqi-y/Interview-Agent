@@ -4,7 +4,8 @@
 输出模式。底层 LLM 由配置模块根据提供商（OpenAI / Ollama）实例化。
 """
 
-from typing import Callable, Iterator, List, Optional
+import threading
+from typing import Callable, Iterator, List, Optional, Sequence, Tuple
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
@@ -23,12 +24,24 @@ class Agent:
         has_api: 是否成功初始化了底层 LLM。
     """
 
-    def __init__(self, name: Optional[str] = None, model_name: Optional[str] = None):
+    def __init__(
+        self,
+        name: Optional[str] = None,
+        model_name: Optional[str] = None,
+        initial_messages: Optional[Sequence[Tuple[str, str]]] = None,
+        on_messages: Optional[Callable[[Sequence[Tuple[str, str]]], None]] = None,
+    ):
         self.name = name or config.get("agent", "name")
         self.model_name = model_name or config.get("agent", "model")
 
         # 对话历史（HumanMessage / AIMessage 交替），系统消息单独维护
-        self.messages: List[BaseMessage] = []
+        self.messages: List[BaseMessage] = [
+            HumanMessage(content=content) if role == "user" else AIMessage(content=content)
+            for role, content in (initial_messages or [])
+            if role in {"user", "assistant"}
+        ]
+        self._on_messages = on_messages
+        self._lock = threading.RLock()
         self.system_message = config.get_system_message()
 
         # 性能配置：限制对话历史长度
@@ -62,32 +75,30 @@ class Agent:
         Returns:
             完整的 AI 响应文本。
         """
-        if not self.has_api or self.llm is None:
-            warning = "LLM 未正确初始化，无法生成响应。请检查模型配置。"
-            logger.warning(warning)
-            return warning
+        with self._lock:
+            if not self.has_api or self.llm is None:
+                warning = "LLM 未正确初始化，无法生成响应。请检查模型配置。"
+                logger.warning(warning)
+                return warning
 
-        request_messages = self._prepare_request(user_input, context)
+            request_messages = self._prepare_request(user_input, context)
+            response_text = ""
+            try:
+                if stream_callback and hasattr(self.llm, "stream"):
+                    for chunk in self.llm.stream(request_messages):
+                        content = getattr(chunk, "content", "") or ""
+                        if content:
+                            response_text += content
+                            stream_callback(content)
+                else:
+                    response = self.llm.invoke(request_messages)
+                    response_text = getattr(response, "content", "") or ""
+            except Exception as e:
+                logger.exception("生成响应时发生错误")
+                return f"生成响应时发生错误：{e}"
 
-        response_text = ""
-        try:
-            if stream_callback and hasattr(self.llm, "stream"):
-                # 流式模式：逐段输出
-                for chunk in self.llm.stream(request_messages):
-                    content = getattr(chunk, "content", "") or ""
-                    if content:
-                        response_text += content
-                        stream_callback(content)
-            else:
-                # 同步模式：一次性获取完整响应
-                response = self.llm.invoke(request_messages)
-                response_text = getattr(response, "content", "") or ""
-        except Exception as e:
-            logger.error(f"生成响应时发生错误：{e}")
-            return f"生成响应时发生错误：{e}"
-
-        self._finalize_response(response_text)
-        return response_text
+            self._finalize_response(response_text)
+            return response_text
 
     def stream_response(
         self,
@@ -105,33 +116,32 @@ class Agent:
         Yields:
             响应文本增量片段。
         """
-        if not self.has_api or self.llm is None:
-            warning = "LLM 未正确初始化，无法生成响应。请检查模型配置。"
-            logger.warning(warning)
-            yield warning
-            return
+        with self._lock:
+            if not self.has_api or self.llm is None:
+                warning = "LLM 未正确初始化，无法生成响应。请检查模型配置。"
+                logger.warning(warning)
+                yield warning
+                return
 
-        request_messages = self._prepare_request(user_input, context)
+            request_messages = self._prepare_request(user_input, context)
+            response_text = ""
+            try:
+                if hasattr(self.llm, "stream"):
+                    for chunk in self.llm.stream(request_messages):
+                        content = getattr(chunk, "content", "") or ""
+                        if content:
+                            response_text += content
+                            yield content
+                else:
+                    response = self.llm.invoke(request_messages)
+                    response_text = getattr(response, "content", "") or ""
+                    yield response_text
+            except Exception as e:
+                logger.exception("生成响应时发生错误")
+                yield f"生成响应时发生错误：{e}"
+                return
 
-        response_text = ""
-        try:
-            if hasattr(self.llm, "stream"):
-                for chunk in self.llm.stream(request_messages):
-                    content = getattr(chunk, "content", "") or ""
-                    if content:
-                        response_text += content
-                        yield content
-            else:
-                # 不支持流式的后端：退化为一次性返回
-                response = self.llm.invoke(request_messages)
-                response_text = getattr(response, "content", "") or ""
-                yield response_text
-        except Exception as e:
-            logger.error(f"生成响应时发生错误：{e}")
-            yield f"生成响应时发生错误：{e}"
-            return
-
-        self._finalize_response(response_text)
+            self._finalize_response(response_text)
 
     def _prepare_request(self, user_input: str, context: Optional[str]) -> List[BaseMessage]:
         """记录用户消息并构造发送给模型的消息列表（含可选 RAG 上下文）。"""
@@ -157,6 +167,10 @@ class Agent:
         """将完整 AI 响应写入对话历史并裁剪。"""
         self.messages.append(AIMessage(content=response_text))
         self._trim_history()
+        if self._on_messages:
+            self._on_messages(
+                [("user" if isinstance(m, HumanMessage) else "assistant", str(m.content)) for m in self.messages]
+            )
         logger.info("已生成 AI 响应")
 
     def _trim_history(self) -> None:
