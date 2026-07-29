@@ -156,6 +156,18 @@ API_HOST=0.0.0.0
 API_PORT=8000
 ```
 
+## 前端 Web 界面
+
+前端位于 `frontend/`，技术栈为 Vue 3（`<script setup>`）+ JavaScript + Axios。
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+默认访问 `http://localhost:5173`，开发服务器会将 `/api` 请求代理到后端；生产环境可以通过 `VITE_API_BASE_URL` 指定后端地址。前端支持上传简历、上传参考资料、查看服务状态、开启多轮会话和消费 SSE 流式回答。
+
 ## 架构设计
 
 ### 1. 模块划分

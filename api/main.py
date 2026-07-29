@@ -21,6 +21,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.dependencies import SessionManager
@@ -65,6 +66,14 @@ app = FastAPI(
     description="基于 RAG 的企业级面试准备助手：上传简历与参考资料，进行智能面试对话。",
     version="1.0.0",
     lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.get("api", "cors_origins"),
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type"],
 )
 
 app.include_router(upload.router)

@@ -53,6 +53,13 @@ class LangChainConfig:
                 "max_upload_size": int(os.getenv("MAX_UPLOAD_SIZE", str(10 * 1024 * 1024))),
                 "max_sessions": int(os.getenv("MAX_SESSIONS", "1000")),
             },
+            "api": {
+                "cors_origins": [
+                    origin.strip()
+                    for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+                    if origin.strip()
+                ],
+            },
         }
         
         self._validate_config()

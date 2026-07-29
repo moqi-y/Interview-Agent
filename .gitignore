@@ -97,8 +97,8 @@ dmypy.json
 *.prof
 
 # ===== 前端（规划中的 Web 界面，启用后取消注释）=====
-# node_modules/
-# frontend/dist/
+frontend/node_modules/
+frontend/dist/
 # frontend/.cache/
 # npm-debug.log*
 # yarn-debug.log*
