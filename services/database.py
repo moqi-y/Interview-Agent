@@ -4,6 +4,7 @@
 例如 ``mysql+pymysql://user:password@host/db``。
 """
 
+import json
 from datetime import datetime, timezone
 from typing import Iterable, List, Optional, Tuple
 
@@ -58,6 +59,17 @@ class Database:
     def create_tables(self) -> None:
         Base.metadata.create_all(self.engine)
 
+    def dispose(self) -> None:
+        self.engine.dispose()
+
+    def ping(self) -> bool:
+        try:
+            with self.engine.connect() as connection:
+                connection.exec_driver_sql("SELECT 1")
+            return True
+        except Exception:
+            return False
+
     def session_exists(self, session_id: str) -> bool:
         with self.session_factory() as db:
             return db.get(ConversationSession, session_id) is not None
@@ -105,6 +117,25 @@ class Database:
             item = db.get(ConversationSession, session_id)
             if item:
                 item.updated_at = utc_now()
+
+    def record_event(self, event_name: str, user_id: Optional[str], metadata: dict) -> int:
+        with self.session_factory.begin() as db:
+            event = AnalyticsEvent(
+                event_name=event_name,
+                user_id=user_id,
+                metadata_json=json.dumps(metadata or {}, ensure_ascii=False),
+            )
+            db.add(event)
+            db.flush()
+            event_id = event.id
+        return event_id
+
+    def count_events(self, user_id: Optional[str] = None) -> int:
+        with self.session_factory() as db:
+            statement = select(AnalyticsEvent)
+            if user_id is not None:
+                statement = statement.where(AnalyticsEvent.user_id == user_id)
+            return len(db.scalars(statement).all())
 
     def delete_session(self, session_id: str) -> bool:
         with self.session_factory.begin() as db:

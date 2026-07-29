@@ -98,6 +98,8 @@
 | GET | `/stats` | 向量库中简历 / 参考资料片段统计 |
 | GET | `/health` | 健康检查 |
 
+健康检查会同时验证结构化数据库连接；数据库不可用时返回 `database=unavailable`。
+
 ### 调用示例
 
 ```bash

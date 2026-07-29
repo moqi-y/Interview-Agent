@@ -4,18 +4,15 @@
 关键事件（如开始面试、回答问题、结束面试等），并支持汇总统计。
 """
 
-from datetime import datetime
 from typing import Any, Optional
 
 from langchain_core.tools import BaseTool
 
-from services.file_storage import FileStorage
+from config import config
+from services.database import build_database
 from utils.logger_handle import logger
 
 # 事件数据存储文件（JSON Lines）
-_ANALYTICS_FILE = "analytics_events.jsonl"
-
-
 class InterviewAnalyticsTool(BaseTool):
     """记录并分析面试相关事件。"""
 
@@ -34,26 +31,17 @@ class InterviewAnalyticsTool(BaseTool):
         **kwargs: Any,
     ) -> str:
         """记录一条事件并返回该用户的事件统计。"""
-        storage = FileStorage()
-        record = {
-            "event_name": event_name,
-            "user_id": user_id,
-            "metadata": metadata or {},
-            "timestamp": datetime.now().isoformat(timespec="seconds"),
-        }
-        storage.append_jsonl(_ANALYTICS_FILE, record)
+        database = build_database(config.get("storage", "database_url"))
+        database.record_event(event_name, user_id, metadata or {})
         logger.info(f"已记录事件：{event_name}（用户：{user_id}）")
 
         # 简单统计：该用户累计触发的事件数量
-        events = storage.read_jsonl(_ANALYTICS_FILE)
-        if user_id is not None:
-            user_events = [e for e in events if e.get("user_id") == user_id]
-        else:
-            user_events = events
+        user_count = database.count_events(user_id)
+        total_count = database.count_events()
 
         return (
             f"事件 '{event_name}' 已记录。"
-            f"当前用户共有 {len(user_events)} 条事件，全局共 {len(events)} 条事件。"
+            f"当前用户共有 {user_count} 条事件，全局共 {total_count} 条事件。"
         )
 
     async def _arun(self, *args: Any, **kwargs: Any) -> str:

@@ -20,7 +20,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from api.dependencies import SessionManager
 from api.routes import chat, upload
@@ -54,6 +55,8 @@ async def lifespan(app: FastAPI):
 
     logger.info("FastAPI 应用启动完成")
     yield
+    if hasattr(app.state, "database"):
+        app.state.database.dispose()
     logger.info("FastAPI 应用关闭")
 
 
@@ -68,13 +71,23 @@ app.include_router(upload.router)
 app.include_router(chat.router)
 
 
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
+    """统一兜底，避免将内部堆栈和敏感配置返回给客户端。"""
+    logger.exception("未处理的 API 异常：%s %s", request.method, request.url.path)
+    return JSONResponse(status_code=500, content={"detail": "服务器内部错误，请稍后重试"})
+
+
 @app.get("/health", response_model=HealthResponse, tags=["system"], summary="健康检查")
 def health() -> HealthResponse:
     """返回服务健康状态与当前模型信息。"""
+    database_ok = getattr(app.state, "database", None)
+    database_status = "ok" if database_ok is not None and database_ok.ping() else "unavailable"
     return HealthResponse(
-        status="ok",
+        status="ok" if database_status == "ok" else "degraded",
         model_provider=config.get("model", "provider"),
         model=config.get("agent", "model"),
+        database=database_status,
     )
 
 

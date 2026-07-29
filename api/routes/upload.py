@@ -37,11 +37,11 @@ def _safe_save(upload: UploadFile, target_dir: str, max_size: int) -> str:
     os.makedirs(target_dir, exist_ok=True)
     save_path = os.path.join(target_dir, filename)
 
+    temp_path = f"{save_path}.uploading"
     try:
         contents = upload.file.read(max_size + 1)
         if len(contents) > max_size:
             raise HTTPException(status_code=413, detail=f"文件不能超过 {max_size} 字节")
-        temp_path = f"{save_path}.uploading"
         with open(temp_path, "wb") as f:
             f.write(contents)
         os.replace(temp_path, save_path)
@@ -51,6 +51,8 @@ def _safe_save(upload: UploadFile, target_dir: str, max_size: int) -> str:
         logger.error(f"保存上传文件失败：{e}")
         raise HTTPException(status_code=500, detail="保存文件失败")
     finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
         upload.file.close()
 
     logger.info(f"已保存上传文件：{save_path}")

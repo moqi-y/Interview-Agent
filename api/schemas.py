@@ -46,3 +46,4 @@ class HealthResponse(BaseModel):
     status: str
     model_provider: str
     model: str
+    database: str = Field("unknown", description="结构化数据库状态")

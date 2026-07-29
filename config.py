@@ -96,7 +96,7 @@ class LangChainConfig:
             return ChatOllama(
                 model=ollama_chat_model,
                 temperature=self.config_data["agent"]["temperature"],
-                max_tokens=self.config_data["performance"]["max_conversation_length"],
+                max_tokens=self.config_data["agent"]["max_tokens"],
                 base_url=ollama_base_url,
                 request_timeout=self.config_data["performance"]["timeout_seconds"]
             )
@@ -104,7 +104,7 @@ class LangChainConfig:
             return ChatOpenAI(
                 model=self.config_data["agent"]["model"],
                 temperature=self.config_data["agent"]["temperature"],
-                max_tokens=self.config_data["performance"]["max_conversation_length"],
+                max_tokens=self.config_data["agent"]["max_tokens"],
                 openai_api_key=self.config_data["model"]["api_key"],
                 openai_api_base=self.config_data["model"]["base_url"],
                 request_timeout=self.config_data["performance"]["timeout_seconds"]
@@ -131,10 +131,19 @@ class LangChainConfig:
         return SystemMessage(content=system_content)
 
     def save_to_env_file(self, env_path: str = ".env") -> None:
-        with open(env_path, 'w') as f:
-            for section, values in self.config_data.items():
-                for key, value in values.items():
-                    f.write(f"{section.upper()}_{key.upper()}={value}\n")
+        env_keys = {
+            ("agent", "name"): "AGENT_NAME",
+            ("agent", "model"): "AI_MODEL",
+            ("agent", "temperature"): "AI_TEMPERATURE",
+            ("agent", "max_tokens"): "MAX_TOKENS",
+            ("model", "provider"): "MODEL_PROVIDER",
+            ("storage", "database_url"): "DATABASE_URL",
+            ("storage", "max_upload_size"): "MAX_UPLOAD_SIZE",
+            ("storage", "max_sessions"): "MAX_SESSIONS",
+        }
+        with open(env_path, "w", encoding="utf-8") as f:
+            for (section, key), env_key in env_keys.items():
+                f.write(f"{env_key}={self.config_data[section][key]}\n")
         logger.info(f"配置已保存到 {env_path}")
 
 
